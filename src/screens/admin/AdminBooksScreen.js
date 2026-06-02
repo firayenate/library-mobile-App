@@ -1,12 +1,9 @@
-import React, { useState, useCallback } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
   TextInput, Modal, Alert, ActivityIndicator,
 } from 'react-native';
-import { booksAPI } from '../../data/api';
-import { getStore } from '../../data/store';
-import { validateName } from '../../data/validate';
+import { booksAPI, getStore, validateName } from '../../data/api';
 
 export default function AdminBooksScreen() {
   const [books, setBooks] = useState([]);
@@ -21,10 +18,12 @@ export default function AdminBooksScreen() {
   const [description, setDescription] = useState('');
   const [publishDate, setPublishDate] = useState('');
   const [quantity, setQuantity] = useState('');
+  const [selectedBook, setSelectedBook] = useState(null);
+  const [errors, setErrors] = useState({});
 
-  useFocusEffect(
-    useCallback(() => { fetchBooks(); }, [search, sortBy])
-  );
+  useEffect(() => {
+    fetchBooks();
+  }, [search, sortBy]);
 
   async function fetchBooks() {
     try {
@@ -51,6 +50,7 @@ export default function AdminBooksScreen() {
     setEditingBook(null);
     setTitle(''); setAuthor(''); setCategory('');
     setDescription(''); setPublishDate(''); setQuantity('');
+    setErrors({});
     setModalVisible(true);
   }
 
@@ -59,18 +59,32 @@ export default function AdminBooksScreen() {
     setTitle(book.title); setAuthor(book.author); setCategory(book.category);
     setDescription(book.description); setPublishDate(book.publishDate);
     setQuantity(book.quantity.toString());
+    setErrors({});
     setModalVisible(true);
   }
 
   async function handleSave() {
-    if (!validateName(title)) return Alert.alert('Error', 'Title must be at least 2 characters');
-    if (!validateName(author)) return Alert.alert('Error', 'Author must be at least 2 characters');
-    if (!category) return Alert.alert('Error', 'Category is required');
-    if (!quantity || isNaN(quantity) || parseInt(quantity) < 1) return Alert.alert('Error', 'Quantity must be at least 1');
+    const errs = {};
+    if (!title.trim() || title.trim().length < 2) errs.title = 'Title must be at least 2 characters';
+    if (!author.trim() || author.trim().length < 2) errs.author = 'Author must be at least 2 characters';
+    if (!category.trim()) errs.category = 'Category is required';
+    if (!description.trim() || description.trim().length < 5) errs.description = 'Description must be at least 5 characters';
+    const qty = parseInt(quantity);
+    if (!quantity.trim()) errs.quantity = 'Quantity is required';
+    else if (isNaN(qty) || qty < 1) errs.quantity = 'Quantity must be a positive number';
+    else if (qty > 9999) errs.quantity = 'Quantity seems too large';
+    const year = publishDate ? parseInt(publishDate.slice(0, 4)) : NaN;
+    if (publishDate && (isNaN(year) || year < 1000 || year > new Date().getFullYear() + 1))
+      errs.publishDate = 'Enter a valid date (YYYY-MM-DD)';
+
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
+      return;
+    }
+    setErrors({});
     try {
       const { token } = getStore();
-      const qty = parseInt(quantity);
-      const payload = { title, author, category, description, publishDate, quantity: qty };
+      const payload = { title: title.trim(), author: author.trim(), category: category.trim(), description: description.trim(), publishDate, quantity: qty };
       if (editingBook) {
         await booksAPI.update(token, editingBook._id, payload);
       } else {
@@ -167,12 +181,25 @@ export default function AdminBooksScreen() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>{editingBook ? 'Edit Book' : 'Add Book'}</Text>
-            <TextInput style={styles.input} placeholder="Title" placeholderTextColor="#999" value={title} onChangeText={setTitle} />
-            <TextInput style={styles.input} placeholder="Author" placeholderTextColor="#999" value={author} onChangeText={setAuthor} />
-            <TextInput style={styles.input} placeholder="Category" placeholderTextColor="#999" value={category} onChangeText={setCategory} />
-            <TextInput style={styles.input} placeholder="Description" placeholderTextColor="#999" value={description} onChangeText={setDescription} multiline />
-            <TextInput style={styles.input} placeholder="Publish Date (YYYY-MM-DD)" placeholderTextColor="#999" value={publishDate} onChangeText={setPublishDate} />
-            <TextInput style={styles.input} placeholder="Quantity" placeholderTextColor="#999" value={quantity} onChangeText={setQuantity} keyboardType="numeric" />
+
+            <TextInput style={[styles.input, errors.title && styles.inputError]} placeholder="Title *" placeholderTextColor="#999" value={title} onChangeText={v => { setTitle(v); setErrors(e => ({ ...e, title: undefined })); }} />
+            {errors.title ? <Text style={styles.fieldError}>{errors.title}</Text> : null}
+
+            <TextInput style={[styles.input, errors.author && styles.inputError]} placeholder="Author *" placeholderTextColor="#999" value={author} onChangeText={v => { setAuthor(v); setErrors(e => ({ ...e, author: undefined })); }} />
+            {errors.author ? <Text style={styles.fieldError}>{errors.author}</Text> : null}
+
+            <TextInput style={[styles.input, errors.category && styles.inputError]} placeholder="Category *" placeholderTextColor="#999" value={category} onChangeText={v => { setCategory(v); setErrors(e => ({ ...e, category: undefined })); }} />
+            {errors.category ? <Text style={styles.fieldError}>{errors.category}</Text> : null}
+
+            <TextInput style={[styles.input, errors.description && styles.inputError]} placeholder="Description (min 5 chars)" placeholderTextColor="#999" value={description} onChangeText={v => { setDescription(v); setErrors(e => ({ ...e, description: undefined })); }} multiline />
+            {errors.description ? <Text style={styles.fieldError}>{errors.description}</Text> : null}
+
+            <TextInput style={[styles.input, errors.publishDate && styles.inputError]} placeholder="Publish Date (YYYY-MM-DD)" placeholderTextColor="#999" value={publishDate} onChangeText={v => { setPublishDate(v); setErrors(e => ({ ...e, publishDate: undefined })); }} />
+            {errors.publishDate ? <Text style={styles.fieldError}>{errors.publishDate}</Text> : null}
+
+            <TextInput style={[styles.input, errors.quantity && styles.inputError]} placeholder="Quantity *" placeholderTextColor="#999" value={quantity} onChangeText={v => { setQuantity(v); setErrors(e => ({ ...e, quantity: undefined })); }} keyboardType="numeric" />
+            {errors.quantity ? <Text style={styles.fieldError}>{errors.quantity}</Text> : null}
+
             <TouchableOpacity style={styles.saveBtn} onPress={handleSave}>
               <Text style={styles.saveBtnText}>Save</Text>
             </TouchableOpacity>
@@ -241,4 +268,6 @@ const styles = StyleSheet.create({
   saveBtnText: { color: '#fff', fontWeight: '600', fontSize: 15 },
   cancelBtn: { alignItems: 'center', padding: 10 },
   cancelBtnText: { color: '#999', fontSize: 14 },
+  inputError: { borderColor: '#e63946', borderWidth: 1.5 },
+  fieldError: { color: '#e63946', fontSize: 12, marginTop: -8, marginBottom: 8, marginLeft: 2 },
 });

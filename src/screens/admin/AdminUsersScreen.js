@@ -4,9 +4,7 @@ import {
   View, Text, StyleSheet, FlatList, TouchableOpacity,
   TextInput, Modal, ActivityIndicator, Platform,
 } from 'react-native';
-import { usersAPI } from '../../data/api';
-import { getStore } from '../../data/store';
-import { validateEmail, validatePassword, validateName } from '../../data/validate';
+import { usersAPI, getStore, validateEmail, validatePassword, validateName } from '../../data/api';
 
 export default function AdminUsersScreen() {
   const [users, setUsers] = useState([]);

@@ -4,9 +4,7 @@ import {
   View, Text, StyleSheet, FlatList,
   TouchableOpacity, ActivityIndicator, Alert
 } from 'react-native';
-import { borrowsAPI } from '../../data/api';
-import { DUMMY_FINE_BORROWS } from '../../data/dummy';
-import { getStore } from '../../data/store';
+import { borrowsAPI, getStore } from '../../data/api';
 
 export default function AdminFinesScreen() {
   const [borrows, setBorrows] = useState([]);

@@ -4,7 +4,7 @@ import {
   View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity, Alert, TextInput, ScrollView, Modal
 } from 'react-native';
 import { borrowsAPI } from '../../data/api';
-import { getStore } from '../../data/store';
+import { getStore } from '../../data/api';
 
 export default function AdminHistoryScreen() {
   const [history, setHistory] = useState([]);
@@ -29,6 +29,7 @@ export default function AdminHistoryScreen() {
       setLoading(true);
       const { token } = getStore();
       const data = await borrowsAPI.getAll(token);
+      console.log('borrows loaded:', data?.length);
       setHistory(Array.isArray(data) ? data : []);
     } catch (err) {
       console.log(err.message);

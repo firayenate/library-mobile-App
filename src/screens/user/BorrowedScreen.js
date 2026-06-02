@@ -4,8 +4,7 @@ import {
   View, Text, StyleSheet, FlatList,
   TouchableOpacity, Alert, ActivityIndicator,
 } from 'react-native';
-import { borrowsAPI } from '../../data/api';
-import { getStore } from '../../data/store';
+import { borrowsAPI, getStore } from '../../data/api';
 
 const STATUS_CONFIG = {
   pending:          { label: 'Pending Approval', bg: '#fef0d9', text: '#d97706' },

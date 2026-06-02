@@ -3,8 +3,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   View, Text, StyleSheet, FlatList, ActivityIndicator,
 } from 'react-native';
-import { borrowsAPI } from '../../data/api';
-import { getStore } from '../../data/store';
+import { borrowsAPI, getStore } from '../../data/api';
 
 export default function UserHistoryScreen() {
   const [history, setHistory] = useState([]);

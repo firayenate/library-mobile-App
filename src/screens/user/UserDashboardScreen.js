@@ -4,15 +4,16 @@ import {
   View, Text, StyleSheet, ScrollView,
   TouchableOpacity, ActivityIndicator, Modal, TextInput, Alert
 } from 'react-native';
-import { usersAPI } from '../../data/api';
-import { getStore, clearStore } from '../../data/store';
+import { usersAPI, getStore, clearStore } from '../../data/api';
 
 export default function UserDashboardScreen({ navigation }) {
   const [stats, setStats] = useState({ active: 0, overdue: 0, totalFine: 0 });
   const [loading, setLoading] = useState(true);
-  const [pwdModalVisible, setPwdModalVisible] = useState(false);
+  const [showPwdModal, setShowPwdModal] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [pwdError, setPwdError] = useState('');
   const { user } = getStore();
   const displayName = (user?.name || '').replace(/\s*updated\s*/gi, '').trim() || 'User';
 
@@ -40,18 +41,22 @@ export default function UserDashboardScreen({ navigation }) {
   }
 
   async function handlePasswordChange() {
-    if (!currentPassword || newPassword.length < 6) {
-      return Alert.alert('Error', 'New password must be at least 6 characters');
-    }
+    setPwdError('');
+    if (!currentPassword) return setPwdError('Current password is required');
+    if (!newPassword || newPassword.length < 6) return setPwdError('New password must be at least 6 characters');
+    if (!/[a-zA-Z]/.test(newPassword)) return setPwdError('New password must contain at least one letter');
+    if (!/[0-9]/.test(newPassword)) return setPwdError('New password must contain at least one number');
+    if (!confirmNewPassword) return setPwdError('Please confirm your new password');
+    if (newPassword !== confirmNewPassword) return setPwdError('New passwords do not match');
+    if (currentPassword === newPassword) return setPwdError('New password must be different from current password');
     try {
       const { token } = getStore();
       await usersAPI.changePassword(token, currentPassword, newPassword);
       Alert.alert('Success', 'Password changed successfully');
-      setPwdModalVisible(false);
-      setCurrentPassword('');
-      setNewPassword('');
+      setShowPwdModal(false);
+      setCurrentPassword(''); setNewPassword(''); setConfirmNewPassword(''); setPwdError('');
     } catch (err) {
-      Alert.alert('Error', err.message);
+      setPwdError(err.message || 'Failed to change password');
     }
   }
 
@@ -94,21 +99,23 @@ export default function UserDashboardScreen({ navigation }) {
         <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('Borrowed')}>
           <Text style={styles.actionText}>My Borrowed Books</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.actionButton} onPress={() => setPwdModalVisible(true)}>
+        <TouchableOpacity style={styles.actionButton} onPress={() => setShowPwdModal(true)}>
           <Text style={styles.actionText}>Change Password</Text>
         </TouchableOpacity>
       </View>
 
-      <Modal visible={pwdModalVisible} animationType="slide" transparent>
+      <Modal visible={showPwdModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Change Password</Text>
-            <TextInput style={styles.input} placeholder="Current Password" placeholderTextColor="#999" value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry />
-            <TextInput style={styles.input} placeholder="New Password" placeholderTextColor="#999" value={newPassword} onChangeText={setNewPassword} secureTextEntry />
+            <TextInput style={styles.input} placeholder="Current Password" placeholderTextColor="#999" value={currentPassword} onChangeText={v => { setCurrentPassword(v); setPwdError(''); }} secureTextEntry />
+            <TextInput style={styles.input} placeholder="New Password (min 6, letters + numbers)" placeholderTextColor="#999" value={newPassword} onChangeText={v => { setNewPassword(v); setPwdError(''); }} secureTextEntry />
+            <TextInput style={styles.input} placeholder="Confirm New Password" placeholderTextColor="#999" value={confirmNewPassword} onChangeText={v => { setConfirmNewPassword(v); setPwdError(''); }} secureTextEntry />
+            {pwdError ? <Text style={{ color: '#e63946', fontSize: 13, marginBottom: 10, textAlign: 'center' }}>{pwdError}</Text> : null}
             <TouchableOpacity style={styles.saveBtn} onPress={handlePasswordChange}>
               <Text style={styles.saveBtnText}>Change Password</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.cancelBtn} onPress={() => { setPwdModalVisible(false); setCurrentPassword(''); setNewPassword(''); }}>
+            <TouchableOpacity style={styles.cancelBtn} onPress={() => { setShowPwdModal(false); setCurrentPassword(''); setNewPassword(''); setConfirmNewPassword(''); setPwdError(''); }}>
               <Text style={styles.cancelBtnText}>Cancel</Text>
             </TouchableOpacity>
           </View>
