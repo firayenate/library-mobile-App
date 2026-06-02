@@ -1,54 +1,47 @@
-<<<<<<< HEAD
-# Welcome to your Expo app 👋
+📚 Library Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile application built with React Native for managing a library system.
+Users can browse and view books using a simple and clean interface.
 
-## Get started
+🚀 Features
+View list of books
+Book details page
+Simple and user-friendly UI
+Cross-platform (Android & iOS)
+🛠️ Tech Stack
+React Native
+JavaScript
+Node.js
+npm / yarn
+Android Studio (for Android testing)
+📦 Installation
 
-1. Install dependencies
+Clone the repository:
 
-   ```bash
-   npm install
-   ```
+git clone https://github.com/firayenate/library-mobile-App.git
 
-2. Start the app
+Go into the project folder:
 
-   ```bash
-   npx expo start
-   ```
+cd library-mobile-App
 
-In the output, you'll find options to open the app in a
+Install dependencies:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+npm install
+▶️ Run the App
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Start Metro bundler:
 
-## Get a fresh project
+npx react-native start
 
-When you're ready, run:
+Run on Android:
 
-```bash
-npm run reset-project
-```
+npx react-native run-android
+📁 Project Structure (optional)
+App.js
+android/
+ios/
+👨‍💻 Author
+GitHub: firayenate
+📄 License
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-=======
-# library-mobile-App
->>>>>>> 5d79563d509dcf16f8766052230e592f4f77ee6c
+This project is open source and free to use.
